@@ -1,0 +1,39 @@
+[
+  {
+    "id": 1777262441405,
+    "patientName": "Mirriam Malopa",
+    "phone": "099767812",
+    "age": "25",
+    "gender": "Male",
+    "doctor": "Dr. G. S. Chinomba",
+    "service": "General Consultation",
+    "appointmentDate": "2026-04-28",
+    "appointmentTime": "09:00",
+    "nextOfKin": "kelvin charlie",
+    "relationship": "friend",
+    "message": "kjkjkj",
+    "status": "Done",
+    "createdAt": "2026-04-27T04:00:41.405Z",
+    "adminNote": "",
+    "updatedAt": "2026-04-27T18:13:27.689Z"
+  },
+  {
+    "id": 1777307164890,
+    "patientName": "kelvin charlie",
+    "patientEmail": "",
+    "phone": "0881999887",
+    "age": "22",
+    "gender": "Male",
+    "doctor": "Dr. G. S. Chinomba",
+    "service": "General Consultation",
+    "appointmentDate": "2026-04-21",
+    "appointmentTime": "09:28",
+    "nextOfKin": "chikond botoman",
+    "relationship": "niece",
+    "message": "checkup",
+    "status": "Rejected",
+    "adminNote": "we wont be available",
+    "createdAt": "2026-04-27T16:26:04.890Z",
+    "updatedAt": "2026-04-27T18:13:12.072Z"
+  }
+]

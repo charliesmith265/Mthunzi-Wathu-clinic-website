@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import doctorPhoto from "./assets/dr-chinomba.jpg";
+import "./App.css";
 
 const whatsappNumber = "265881515875";
+const API_URL = "http://localhost:5000/api/appointments";
+const ADMIN_LOGIN_URL = "http://localhost:5000/api/admin/login";
+const STATUS_URL = "http://localhost:5000/api/appointments";
 
 const services = [
   {
@@ -37,8 +41,7 @@ const services = [
   {
     title: "Maternal & Child Health",
     icon: "🤱",
-    description:
-      "Supportive care for mothers, babies, children, and families.",
+    description: "Supportive care for mothers, babies, children, and families.",
   },
 ];
 
@@ -87,21 +90,9 @@ const team = [
     role: "Medical Doctor / Clinic Director",
     photo: doctorPhoto,
   },
-  {
-    name: "Nursing Team",
-    role: "Patient Care Support",
-    icon: "👩‍⚕️",
-  },
-  {
-    name: "Laboratory Team",
-    role: "Diagnostics & Testing",
-    icon: "🧪",
-  },
-  {
-    name: "Reception Team",
-    role: "Bookings & Enquiries",
-    icon: "👥",
-  },
+  { name: "Nursing Team", role: "Patient Care Support", icon: "👩‍⚕️" },
+  { name: "Laboratory Team", role: "Diagnostics & Testing", icon: "🧪" },
+  { name: "Reception Team", role: "Bookings & Enquiries", icon: "👥" },
 ];
 
 export default function App() {
@@ -125,8 +116,7 @@ export default function App() {
     },
     {
       title: "Open 24HRS for Enquiries",
-      subtitle:
-        "Contact the clinic anytime through WhatsApp for booking and patient support.",
+      subtitle: "Contact the clinic anytime through WhatsApp for booking and patient support.",
       icon: "🚑",
     },
   ];
@@ -137,6 +127,19 @@ export default function App() {
     }, 4500);
 
     return () => clearInterval(timer);
+  }, [slides.length]);
+
+  useEffect(() => {
+    function checkHash() {
+      if (window.location.hash === "#admin-login") {
+        setPage("adminLogin");
+      }
+    }
+
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+
+    return () => window.removeEventListener("hashchange", checkHash);
   }, []);
 
   function goTo(newPage) {
@@ -149,46 +152,37 @@ export default function App() {
     goTo("serviceDetails");
   }
 
+  const isAdminPage = page === "adminLogin" || page === "admin";
+
   return (
-    <>
-      <style>{css}</style>
+    <div className="site">
+      {!isAdminPage && <TopBar />}
+      {!isAdminPage && <Header goTo={goTo} openService={openService} />}
 
-      <div className="site">
-        <TopBar />
+      {page === "home" && (
+        <HomePage
+          slides={slides}
+          slide={slide}
+          setSlide={setSlide}
+          goTo={goTo}
+          openService={openService}
+        />
+      )}
 
-        <Header goTo={goTo} openService={openService} />
+      {page === "doctor" && <DoctorPage />}
+      {page === "services" && <ServicesPage openService={openService} />}
+      {page === "serviceDetails" && <ServiceDetails service={selectedService} goTo={goTo} />}
+      {page === "departments" && (
+        <DepartmentsPage selectedDept={selectedDept} setSelectedDept={setSelectedDept} />
+      )}
+      {page === "booking" && <BookingPage />}
+      {page === "contact" && <ContactPage />}
+      {page === "adminLogin" && <AdminLogin goTo={goTo} />}
+      {page === "admin" && <AdminDashboard goTo={goTo} />}
 
-        {page === "home" && (
-          <HomePage
-            slides={slides}
-            slide={slide}
-            setSlide={setSlide}
-            goTo={goTo}
-            openService={openService}
-          />
-        )}
+      {!isAdminPage && <Footer />}
 
-        {page === "doctor" && <DoctorPage />}
-
-        {page === "services" && <ServicesPage openService={openService} />}
-
-        {page === "serviceDetails" && (
-          <ServiceDetails service={selectedService} goTo={goTo} />
-        )}
-
-        {page === "departments" && (
-          <DepartmentsPage
-            selectedDept={selectedDept}
-            setSelectedDept={setSelectedDept}
-          />
-        )}
-
-        {page === "booking" && <BookingPage />}
-
-        {page === "contact" && <ContactPage />}
-
-        <Footer />
-
+      {!isAdminPage && (
         <a
           className="floatingWhatsapp"
           href={`https://wa.me/${whatsappNumber}?text=Hello%20Mthunzi-Wathu%20Pvt%20Clinic,%20I%20would%20like%20to%20make%20an%20enquiry.`}
@@ -197,8 +191,8 @@ export default function App() {
         >
           ☎
         </a>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
 
@@ -379,41 +373,15 @@ function HomePage({ slides, slide, setSlide, goTo, openService }) {
 
       <section className="featuresSection reveal">
         <p className="label center">Quick Facts</p>
-        <h2 className="centerTitle">
-          See What Mthunzi-Wathu Provides for Your Health
-        </h2>
+        <h2 className="centerTitle">See What Mthunzi-Wathu Provides for Your Health</h2>
 
         <div className="featuresGrid">
-          <Feature
-            icon="🩺"
-            title="General Consultation"
-            text="Professional consultation and patient assessment."
-          />
-          <Feature
-            icon="🖥️"
-            title="Ultrasound Scan"
-            text="Ultrasound services available through booking."
-          />
-          <Feature
-            icon="🚑"
-            title="24HRS Enquiries"
-            text="Patients can contact the clinic anytime."
-          />
-          <Feature
-            icon="💊"
-            title="Pharmacy Support"
-            text="Medication guidance and prescription support."
-          />
-          <Feature
-            icon="🧪"
-            title="Laboratory Support"
-            text="Testing and diagnostic assistance."
-          />
-          <Feature
-            icon="📍"
-            title="Easy Location"
-            text="Located in Area-25C Housing, Lilongwe."
-          />
+          <Feature icon="🩺" title="General Consultation" text="Professional consultation and patient assessment." />
+          <Feature icon="🖥️" title="Ultrasound Scan" text="Ultrasound services available through booking." />
+          <Feature icon="🚑" title="24HRS Enquiries" text="Patients can contact the clinic anytime." />
+          <Feature icon="💊" title="Pharmacy Support" text="Medication guidance and prescription support." />
+          <Feature icon="🧪" title="Laboratory Support" text="Testing and diagnostic assistance." />
+          <Feature icon="📍" title="Easy Location" text="Located in Area-25C Housing, Lilongwe." />
         </div>
       </section>
     </>
@@ -508,10 +476,7 @@ function ServiceDetails({ service, goTo }) {
           <h2>{service.title}</h2>
           <p>{service.description}</p>
 
-          <p>
-            Patients can contact the clinic for more information or book an
-            appointment directly through WhatsApp.
-          </p>
+          <p>Patients can contact the clinic for more information or book an appointment directly through WhatsApp.</p>
 
           <button className="primaryBtn" onClick={() => goTo("booking")}>
             Book This Service
@@ -542,11 +507,7 @@ function DepartmentsPage({ selectedDept, setSelectedDept }) {
         {departments.map((dept) => (
           <div
             key={dept.name}
-            className={
-              selectedDept.name === dept.name
-                ? "departmentCard activeDepartmentCard"
-                : "departmentCard"
-            }
+            className={selectedDept.name === dept.name ? "departmentCard activeDepartmentCard" : "departmentCard"}
             onClick={() => setSelectedDept(dept)}
           >
             <div className="departmentIcon">{dept.icon}</div>
@@ -565,12 +526,7 @@ function DepartmentsPage({ selectedDept, setSelectedDept }) {
         <div>
           <h2>{selectedDept.name}</h2>
           <p>{selectedDept.details}</p>
-          <p>
-            This department supports the clinic in delivering organized,
-            professional, and patient-centered healthcare services. More detailed
-            information will be added once the clinic provides final department
-            descriptions.
-          </p>
+          <p>This department supports the clinic in delivering organized, professional, and patient-centered healthcare services.</p>
         </div>
       </div>
     </section>
@@ -579,123 +535,325 @@ function DepartmentsPage({ selectedDept, setSelectedDept }) {
 
 function BookingPage() {
   const [form, setForm] = useState({
-    name: "",
+    patientName: "",
+    patientEmail: "",
     phone: "",
     age: "",
+    gender: "",
+    doctor: "Dr. G. S. Chinomba",
     service: "",
-    date: "",
+    appointmentDate: "",
+    appointmentTime: "",
     nextOfKin: "",
     relationship: "",
     message: "",
   });
 
+  const [status, setStatus] = useState("");
+
   function updateForm(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function submitBooking(e) {
+  async function submitBooking(e) {
     e.preventDefault();
+    setStatus("Submitting appointment...");
 
-    const text = `
-Hello Mthunzi-Wathu Pvt Clinic, I would like to request an appointment.
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
-PATIENT INFORMATION
-Name: ${form.name}
-Phone: ${form.phone}
-Age: ${form.age}
-Service Needed: ${form.service}
-Preferred Date: ${form.date}
+      if (!response.ok) {
+        throw new Error("Failed to submit booking");
+      }
 
-NEXT OF KIN
-Name: ${form.nextOfKin}
-Relationship: ${form.relationship}
+      setStatus("Appointment submitted successfully. It is now visible in the Doctor Admin Dashboard.");
 
-Message / Reason for Visit:
-${form.message}
-`;
-
-    window.open(
-      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`,
-      "_blank"
-    );
+      setForm({
+        patientName: "",
+        patientEmail: "",
+        phone: "",
+        age: "",
+        gender: "",
+        doctor: "Dr. G. S. Chinomba",
+        service: "",
+        appointmentDate: "",
+        appointmentTime: "",
+        nextOfKin: "",
+        relationship: "",
+        message: "",
+      });
+    } catch {
+      setStatus("Booking could not be submitted. Make sure the Node.js backend is running.");
+    }
   }
 
   return (
     <section className="bookingPage">
       <div className="bookingLeft">
-        <p className="label">Request Appointment</p>
+        <p className="label">Online Appointment Booking</p>
         <h2>Book an Appointment</h2>
         <p>
-          Fill in the patient details below. When submitted, the booking
-          information will be sent directly to the doctor’s WhatsApp.
+          Fill in the patient details below. The appointment will be saved in the system and appear in Dr. G. S. Chinomba’s admin dashboard.
         </p>
 
         <div className="hours">
-          <h3>Opening Hours</h3>
-          <p>
-            <span>Monday - Sunday</span>
-            <b>24HRS</b>
-          </p>
-          <p>
-            <span>Enquiries</span>
-            <b>Available</b>
-          </p>
-          <p>
-            <span>WhatsApp</span>
-            <b>Active</b>
-          </p>
+          <h3>Booking Information</h3>
+          <p><span>Doctor</span><b>Dr. G. S. Chinomba</b></p>
+          <p><span>Clinic</span><b>Mthunzi-Wathu Pvt Clinic</b></p>
+          <p><span>Status</span><b>Online Booking Active</b></p>
         </div>
       </div>
 
       <form className="appointmentForm" onSubmit={submitBooking}>
         <h3>Patient Information</h3>
 
-        <input
-          name="name"
-          placeholder="Patient Full Name"
-          onChange={updateForm}
-          required
-        />
-        <input
-          name="phone"
-          placeholder="Phone Number"
-          onChange={updateForm}
-          required
-        />
-        <input name="age" placeholder="Age" onChange={updateForm} required />
+        <input name="patientName" placeholder="Patient Full Name" value={form.patientName} onChange={updateForm} required />
+        <input type="email" name="patientEmail" placeholder="Patient Email (optional)" value={form.patientEmail} onChange={updateForm} />
+        <input name="phone" placeholder="Phone Number" value={form.phone} onChange={updateForm} required />
+        <input name="age" placeholder="Age" value={form.age} onChange={updateForm} required />
 
-        <select name="service" onChange={updateForm} required>
+        <select name="gender" value={form.gender} onChange={updateForm} required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+
+        <h3>Appointment Details</h3>
+
+        <input name="doctor" value={form.doctor} readOnly className="readonlyInput" />
+
+        <select name="service" value={form.service} onChange={updateForm} required>
           <option value="">Select Service</option>
           {services.map((service) => (
-            <option key={service.title} value={service.title}>
-              {service.title}
-            </option>
+            <option key={service.title} value={service.title}>{service.title}</option>
           ))}
         </select>
 
-        <input type="date" name="date" onChange={updateForm} required />
+        <input type="date" name="appointmentDate" value={form.appointmentDate} onChange={updateForm} required />
+        <input type="time" name="appointmentTime" value={form.appointmentTime} onChange={updateForm} required />
 
         <h3>Next of Kin Information</h3>
 
-        <input
-          name="nextOfKin"
-          placeholder="Next of Kin Name"
-          onChange={updateForm}
-        />
-        <input
-          name="relationship"
-          placeholder="Relationship"
-          onChange={updateForm}
-        />
+        <input name="nextOfKin" placeholder="Next of Kin Name" value={form.nextOfKin} onChange={updateForm} />
+        <input name="relationship" placeholder="Relationship" value={form.relationship} onChange={updateForm} />
 
-        <textarea
-          name="message"
-          placeholder="Reason for visit / message"
-          onChange={updateForm}
-        ></textarea>
+        <textarea name="message" placeholder="Reason for visit / symptoms / message" value={form.message} onChange={updateForm}></textarea>
 
-        <button type="submit">Send Booking to WhatsApp</button>
+        <button type="submit">Submit Appointment</button>
+        {status && <p className="bookingStatus">{status}</p>}
       </form>
+    </section>
+  );
+}
+
+function AdminLogin({ goTo }) {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [status, setStatus] = useState("");
+
+  function updateForm(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  async function loginAdmin(e) {
+    e.preventDefault();
+    setStatus("Logging in...");
+
+    try {
+      const response = await fetch(ADMIN_LOGIN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      localStorage.setItem("adminToken", data.token);
+      localStorage.setItem("adminEmail", data.adminEmail);
+
+      window.location.hash = "";
+      goTo("admin");
+    } catch (error) {
+      setStatus(error.message || "Invalid login details.");
+    }
+  }
+
+  return (
+    <section className="adminLoginPage">
+      <form className="adminLoginBox" onSubmit={loginAdmin}>
+        <h2>Doctor Admin Login</h2>
+        <p>Login to access appointment bookings.</p>
+
+        <input type="email" name="email" placeholder="Doctor Email" value={form.email} onChange={updateForm} required />
+        <input type="password" name="password" placeholder="Doctor Password" value={form.password} onChange={updateForm} required />
+
+        <button type="submit">Login</button>
+        {status && <p className="adminError">{status}</p>}
+      </form>
+    </section>
+  );
+}
+
+function AdminDashboard({ goTo }) {
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const token = localStorage.getItem("adminToken");
+
+  async function fetchAppointments() {
+    try {
+      setLoading(true);
+
+      const response = await fetch(API_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not fetch appointments");
+      }
+
+      setAppointments(data.reverse());
+      setError("");
+    } catch {
+      setError("Could not load appointments. Please login again or check backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateAppointmentStatus(id, newStatus) {
+    const adminNote = prompt(`Write a message to the patient for this ${newStatus.toLowerCase()} appointment:`);
+
+    try {
+      const response = await fetch(`${STATUS_URL}/${id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus, adminNote: adminNote || "" }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not update appointment");
+      }
+
+      alert(data.message);
+      fetchAppointments();
+    } catch (error) {
+      alert(error.message || "Could not update appointment status.");
+    }
+  }
+
+  function logoutAdmin() {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminEmail");
+    window.location.hash = "admin-login";
+    goTo("adminLogin");
+  }
+
+  useEffect(() => {
+    if (!token) {
+      goTo("adminLogin");
+    } else {
+      fetchAppointments();
+    }
+  }, []);
+
+  if (!token) {
+    return (
+      <section className="adminLoginPage">
+        <div className="adminLoginBox">
+          <h2>Access Denied</h2>
+          <p>Please login as doctor to view appointments.</p>
+          <a className="primaryBtn" href="#admin-login">Go to Doctor Login</a>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="adminPage">
+      <div className="adminHeader">
+        <div>
+          <p className="label">Doctor Admin Section</p>
+          <h2>Dr. G. S. Chinomba Dashboard</h2>
+          <p>View, accept, or reject appointment bookings submitted by patients.</p>
+        </div>
+
+        <div className="adminActions">
+          <button className="primaryBtn" onClick={fetchAppointments}>Refresh Appointments</button>
+          <button className="logoutBtn" onClick={logoutAdmin}>Logout</button>
+        </div>
+      </div>
+
+      <div className="adminStats">
+        <div><h3>{appointments.length}</h3><p>Total Appointments</p></div>
+        <div><h3>{appointments.filter((a) => a.status === "Pending").length}</h3><p>Pending</p></div>
+        <div><h3>Dr. G. S. Chinomba</h3><p>Assigned Doctor</p></div>
+      </div>
+
+      {loading && <p className="adminNotice">Loading appointments...</p>}
+      {error && <p className="adminError">{error}</p>}
+
+      {!loading && !error && appointments.length === 0 && (
+        <p className="adminNotice">No appointments submitted yet.</p>
+      )}
+
+      {!loading && !error && appointments.length > 0 && (
+        <div className="tableWrap">
+          <table className="appointmentsTable">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Gender</th>
+                <th>Status</th>
+                <th>Message</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {appointments.map((appointment) => (
+                <tr key={appointment.id}>
+                  <td><strong>{appointment.patientName}</strong><br /><small>Age: {appointment.age}</small></td>
+                  <td>{appointment.phone}</td>
+                  <td>{appointment.patientEmail || "No email"}</td>
+                  <td>{appointment.service}</td>
+                  <td>{appointment.appointmentDate}</td>
+                  <td>{appointment.appointmentTime}</td>
+                  <td>{appointment.gender}</td>
+                  <td><span className={`statusBadge ${appointment.status.toLowerCase()}`}>{appointment.status}</span></td>
+                  <td>{appointment.message || "No message"}</td>
+                  <td>
+                    <div className="actionButtons">
+                      <button className="acceptBtn" onClick={() => updateAppointmentStatus(appointment.id, "Accepted")}>Accept</button>
+                      <button className="rejectBtn" onClick={() => updateAppointmentStatus(appointment.id, "Rejected")}>Reject</button>
+                      <button className="doneBtn" onClick={() => updateAppointmentStatus(appointment.id, "Done")}>Done</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
@@ -705,16 +863,9 @@ function ContactPage() {
     <section className="contactPage">
       <div>
         <h2>Contact & Location</h2>
-        <p>
-          <strong>Location:</strong> Area-25C Housing, 300m North of Nazarene
-          Theo-College, Lilongwe.
-        </p>
-        <p>
-          <strong>Phone / WhatsApp:</strong> +265 881 51 58 75
-        </p>
-        <p>
-          <strong>Opening:</strong> 24HRS
-        </p>
+        <p><strong>Location:</strong> Area-25C Housing, 300m North of Nazarene Theo-College, Lilongwe.</p>
+        <p><strong>Phone / WhatsApp:</strong> +265 881 51 58 75</p>
+        <p><strong>Opening:</strong> 24HRS</p>
 
         <a
           className="primaryBtn"
@@ -749,780 +900,3 @@ function Footer() {
     </footer>
   );
 }
-
-const css = `
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  overflow-x: hidden;
-  background: #f5f8fc;
-}
-
-.site {
-  width: 100%;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #071f45;
-  background: #f5f8fc;
-}
-
-.topbar {
-  background: #071f45;
-  color: white;
-  padding: 8px 7%;
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.topbar a {
-  color: white;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.topbar a:hover {
-  text-decoration: underline;
-}
-
-.header {
-  background: white;
-  padding: 12px 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 22px;
-  box-shadow: 0 10px 30px rgba(7, 31, 69, 0.08);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.brandArea {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.clinicLogo {
-  width: 50px;
-  height: 50px;
-  background: #e31335;
-  color: white;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-}
-
-.brandText h1 {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.brandText h2 {
-  margin: 4px 0 0;
-  font-size: 16px;
-  color: #e31335;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.doctorSmall {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #eef4ff;
-  padding: 7px 12px;
-  border-radius: 999px;
-}
-
-.doctorSmall img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.doctorSmall strong {
-  font-size: 12px;
-  display: block;
-}
-
-.doctorSmall small {
-  font-size: 11px;
-  color: #64748b;
-}
-
-.nav {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-}
-
-.nav button {
-  border: none;
-  background: none;
-  color: #071f45;
-  font-weight: 900;
-  font-size: 15px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.dropdown {
-  position: relative;
-}
-
-.dropdownMenu {
-  position: absolute;
-  top: 32px;
-  left: 0;
-  width: 245px;
-  background: white;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.15);
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 200;
-}
-
-.dropdownMenu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 14px 16px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.bookBtn,
-.primaryBtn {
-  background: #0b4ea2;
-  color: white;
-  border: none;
-  padding: 13px 20px;
-  border-radius: 8px;
-  font-weight: 900;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.sliderHero {
-  min-height: 530px;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffffff, #eaf4ff);
-}
-
-.slideText {
-  padding: 85px 7%;
-}
-
-.badge {
-  display: inline-block;
-  background: #eaf2ff;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-weight: 900;
-}
-
-.slideText h1 {
-  font-size: 58px;
-  line-height: 1.05;
-  margin: 25px 0;
-  color: #071f45;
-}
-
-.slideText p {
-  color: #405571;
-  font-size: 18px;
-  line-height: 1.8;
-}
-
-.slideVisual {
-  background: #0b4ea2;
-  display: grid;
-  place-items: center;
-}
-
-.medicalShape {
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  background: white;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-}
-
-.medicalShape span {
-  font-size: 90px;
-}
-
-.heroButtons {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 25px;
-}
-
-.whatsappBtn {
-  background: #16a34a;
-  color: white;
-  padding: 13px 20px;
-  border-radius: 8px;
-  font-weight: 900;
-  text-decoration: none;
-}
-
-.dots {
-  position: absolute;
-  bottom: 22px;
-  left: 7%;
-  display: flex;
-  gap: 10px;
-}
-
-.dots button {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: none;
-  background: #cbd5e1;
-}
-
-.dots .activeDot {
-  background: #e31335;
-}
-
-.homeIntro,
-.teamSection,
-.section,
-.featuresSection,
-.pageSection {
-  padding: 75px 7%;
-}
-
-.homeIntro {
-  display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
-  gap: 35px;
-  background: white;
-}
-
-.homeIntro h2 {
-  font-size: 38px;
-}
-
-.homeIntro p {
-  color: #405571;
-  line-height: 1.8;
-  font-size: 17px;
-}
-
-.introCard {
-  background: #071f45;
-  color: white;
-  padding: 30px;
-  border-radius: 22px;
-}
-
-.label,
-.pageTitle p,
-.center {
-  color: #e31335;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.center {
-  text-align: center;
-}
-
-.centerTitle {
-  text-align: center;
-  font-size: 40px;
-  color: #071f45;
-  margin-top: 8px;
-}
-
-.teamSection {
-  background: #f8fbff;
-}
-
-.teamGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  margin-top: 35px;
-}
-
-.teamCard {
-  background: white;
-  border-radius: 18px;
-  padding: 26px;
-  text-align: center;
-  box-shadow: 0 14px 35px rgba(7,31,69,0.08);
-  border: 1px solid #e2e8f0;
-}
-
-.teamCard img,
-.teamPlaceholder {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  margin: 0 auto 18px;
-  object-fit: cover;
-  background: #eaf2ff;
-  display: grid;
-  place-items: center;
-  font-size: 54px;
-}
-
-.teamCard h3 {
-  margin: 0;
-  color: #071f45;
-}
-
-.teamCard p {
-  color: #64748b;
-  font-weight: 700;
-}
-
-.section {
-  background: white;
-}
-
-.featuresSection {
-  background: #ffffff;
-}
-
-.featuresGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 34px;
-  margin-top: 45px;
-}
-
-.featureItem {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  background: #ffffff;
-  padding: 22px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 12px 30px rgba(7,31,69,0.06);
-}
-
-.featureIcon {
-  font-size: 44px;
-  color: #0b4ea2;
-}
-
-.featureItem h3 {
-  margin: 0 0 8px;
-  color: #071f45;
-}
-
-.featureItem p {
-  margin: 0;
-  color: #405571;
-  line-height: 1.7;
-}
-
-.reveal {
-  animation: fadeUp 0.9s ease both;
-}
-
-.popCard {
-  animation: popUp linear both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 35%;
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes popUp {
-  from {
-    opacity: 0;
-    transform: translateY(45px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.pageTitle {
-  text-align: center;
-  margin-bottom: 35px;
-}
-
-.pageTitle h2 {
-  font-size: 40px;
-  color: #071f45;
-}
-
-.serviceGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-}
-
-.serviceCard {
-  background: white;
-  padding: 30px;
-  border-radius: 22px;
-  box-shadow: 0 14px 35px rgba(7,31,69,0.08);
-  border: 1px solid #e2e8f0;
-  cursor: pointer;
-}
-
-.serviceIcon {
-  width: 64px;
-  height: 64px;
-  background: #eaf2ff;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-}
-
-.serviceCard p {
-  color: #405571;
-  line-height: 1.7;
-}
-
-.serviceCard button {
-  background: #0b4ea2;
-  color: white;
-  border: none;
-  padding: 11px 16px;
-  border-radius: 8px;
-  font-weight: 900;
-}
-
-.doctorProfile,
-.detailsPage {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 35px;
-  background: white;
-  padding: 35px;
-  border-radius: 24px;
-  box-shadow: 0 14px 35px rgba(7,31,69,0.08);
-}
-
-.doctorProfile img {
-  width: 100%;
-  border-radius: 22px;
-}
-
-.doctorProfile p,
-.detailsPage p {
-  color: #405571;
-  line-height: 1.8;
-}
-
-.backBtn {
-  background: #eaf2ff;
-  border: none;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-weight: 900;
-}
-
-.bigIcon {
-  font-size: 70px;
-  display: block;
-  margin: 25px 0;
-}
-
-.detailsBox {
-  background: #071f45;
-  color: white;
-  padding: 35px;
-  border-radius: 22px;
-}
-
-.detailsBox p {
-  color: #dbeafe;
-}
-
-.departmentCardsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-}
-
-.departmentCard {
-  background: white;
-  padding: 30px;
-  border-radius: 22px;
-  box-shadow: 0 14px 35px rgba(7,31,69,0.08);
-  border: 1px solid #e2e8f0;
-  cursor: pointer;
-  transition: 0.3s ease;
-}
-
-.departmentCard:hover {
-  transform: translateY(-8px);
-  border-color: #0b4ea2;
-}
-
-.activeDepartmentCard {
-  border: 2px solid #0b4ea2;
-  background: #eef6ff;
-}
-
-.departmentIcon {
-  width: 64px;
-  height: 64px;
-  background: #eaf2ff;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  margin-bottom: 18px;
-}
-
-.departmentCard h3 {
-  color: #071f45;
-  margin-bottom: 10px;
-}
-
-.departmentCard p {
-  color: #405571;
-  line-height: 1.7;
-}
-
-.departmentCard button {
-  background: #0b4ea2;
-  color: white;
-  border: none;
-  padding: 11px 16px;
-  border-radius: 8px;
-  font-weight: 900;
-  margin-top: 10px;
-}
-
-.departmentDetailsBox {
-  margin-top: 35px;
-  background: #071f45;
-  color: white;
-  padding: 40px;
-  border-radius: 24px;
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 25px;
-}
-
-.departmentDetailsBox h2 {
-  margin-top: 0;
-}
-
-.departmentDetailsBox p {
-  color: #dbeafe;
-  line-height: 1.8;
-}
-
-.bookingPage {
-  padding: 75px 7%;
-  background: #eef6ff;
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 35px;
-}
-
-.bookingLeft h2 {
-  font-size: 42px;
-}
-
-.bookingLeft p {
-  color: #405571;
-  line-height: 1.8;
-}
-
-.hours {
-  background: white;
-  padding: 25px;
-  border-radius: 20px;
-}
-
-.hours p {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 12px 0;
-}
-
-.appointmentForm {
-  background: white;
-  padding: 35px;
-  border-radius: 24px;
-  display: grid;
-  gap: 16px;
-  box-shadow: 0 16px 40px rgba(7,31,69,0.1);
-}
-
-.appointmentForm input,
-.appointmentForm select,
-.appointmentForm textarea {
-  padding: 15px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  font-size: 15px;
-}
-
-.appointmentForm textarea {
-  min-height: 120px;
-}
-
-.appointmentForm button {
-  background: #e31335;
-  color: white;
-  padding: 16px;
-  border: none;
-  border-radius: 10px;
-  font-weight: 900;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.contactPage {
-  padding: 75px 7%;
-  background: white;
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 35px;
-}
-
-.contactPage div {
-  background: #071f45;
-  color: white;
-  padding: 35px;
-  border-radius: 22px;
-}
-
-.contactPage p {
-  color: #dbeafe;
-  line-height: 1.8;
-}
-
-.contactPage iframe {
-  width: 100%;
-  height: 330px;
-  border: none;
-  border-radius: 22px;
-}
-
-.footer {
-  background: #071f45;
-  color: white;
-  padding: 35px 7%;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.floatingWhatsapp {
-  position: fixed;
-  right: 26px;
-  bottom: 26px;
-  background: #16a34a;
-  color: white;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  text-decoration: none;
-  z-index: 300;
-}
-
-@media (max-width: 1100px) {
-  .header {
-    flex-wrap: wrap;
-  }
-
-  .nav {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .teamGrid,
-  .featuresGrid,
-  .departmentCardsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 800px) {
-  .brandArea {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .nav {
-    flex-direction: column;
-  }
-
-  .sliderHero,
-  .homeIntro,
-  .serviceGrid,
-  .doctorProfile,
-  .detailsPage,
-  .bookingPage,
-  .contactPage,
-  .teamGrid,
-  .featuresGrid,
-  .departmentCardsGrid,
-  .departmentDetailsBox {
-    grid-template-columns: 1fr;
-  }
-
-  .slideText h1 {
-    font-size: 40px;
-  }
-
-  .doctorSmall {
-    display: none;
-  }
-}
-`;
